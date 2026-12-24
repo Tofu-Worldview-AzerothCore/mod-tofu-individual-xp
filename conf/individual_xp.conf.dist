@@ -70,17 +70,16 @@ IndividualXp.DefaultXPRate = 1
 #   IndividualXp.Tofu.QuestOnlyXP
 #
 #   Description: Tofu Worldview. Challenges that set and lock the personal XP rate, read from player settings under LockSettingSource.
-#   While One Rate is active the rate is set to OneRateXP; otherwise, while Quest Only is active, it is set to QuestOnlyXP. One Rate wins, so the order the two challenges were taken in does not matter.
+#   While One Rate is active the rate is set to OneRateXP. Quest Only does not touch the rate here (QuestOnlyIndex -1): mod-challenge-modes itself makes quests its only XP. With its index set, it would set the rate to QuestOnlyXP while One Rate is not active.
 #   The rate is overwritten (as if the player ran .xp set) at login, at the next XP gain after taking the challenge, and on .xp view. .xp set, .xp default, and .xp disable are refused while locked; .xp enable still works.
 #   When the challenge ends at level 80 the rate stays at the forced value and the player can change it again.
-#   Quest Only's kill XP of 0 is applied by mod-challenge-modes; the x2 for other XP is this rate.
 #   An index of -1 turns that challenge's lock off. Set LockSettingSource to "" to turn the feature off.
 #
-#   Default: "mod-challenge-modes", 9 (One Rate), 6 (Quest Only), 1, 2
+#   Default: "mod-challenge-modes", 9 (One Rate), -1 (Quest Only is setting 6), 1, 2
 #
 
 IndividualXp.Tofu.LockSettingSource = "mod-challenge-modes"
 IndividualXp.Tofu.OneRateIndex = 9
-IndividualXp.Tofu.QuestOnlyIndex = 6
+IndividualXp.Tofu.QuestOnlyIndex = -1
 IndividualXp.Tofu.OneRateXP = 1
 IndividualXp.Tofu.QuestOnlyXP = 2
