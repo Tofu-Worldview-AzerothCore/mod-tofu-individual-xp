@@ -55,7 +55,7 @@ public:
         individualXp.DefaultRate = sConfigMgr->GetOption<float>("IndividualXp.DefaultXPRate", 1.0f);
         individualXp.LockSettingSource = sConfigMgr->GetOption<std::string>("IndividualXp.Tofu.LockSettingSource", "mod-challenge-modes");
         individualXp.OneRateIndex = sConfigMgr->GetOption<int32>("IndividualXp.Tofu.OneRateIndex", 9);
-        individualXp.QuestOnlyIndex = sConfigMgr->GetOption<int32>("IndividualXp.Tofu.QuestOnlyIndex", 6);
+        individualXp.QuestOnlyIndex = sConfigMgr->GetOption<int32>("IndividualXp.Tofu.QuestOnlyIndex", -1);
         individualXp.OneRateXP = sConfigMgr->GetOption<float>("IndividualXp.Tofu.OneRateXP", 1.0f);
         individualXp.QuestOnlyXP = sConfigMgr->GetOption<float>("IndividualXp.Tofu.QuestOnlyXP", 2.0f);
     }
@@ -77,7 +77,7 @@ static bool ChallengeActive(Player* player, int32 index)
     return index >= 0 && player->GetPlayerSetting(individualXp.LockSettingSource, uint32(index)).value != 0;
 }
 
-// Tofu Worldview: the rate a challenge forces on this character, or 0 when no challenge locks it. One Rate (x1) wins over Quest Only (x2), so the order the two were taken in does not matter.
+// Tofu Worldview: the rate a challenge forces on this character, or 0 when no challenge locks it. One Rate (x1) wins over Quest Only, so the order the two were taken in does not matter. Quest Only locks nothing at its default index, -1.
 static float ForcedRate(Player* player)
 {
     if (!player || individualXp.LockSettingSource.empty())
@@ -102,7 +102,8 @@ static std::string LockReason(Player* player)
         text << "One Rate challenge";
     else
         text << "Quest Only challenge";
-    text << " until level 80.";
+    // A challenge that still locks the rate at level 80 is on a full run (mod-challenge-modes, ChallengeModes.FullRun.Enable): it ends when the final raid is beaten.
+    text << (player->GetLevel() >= 80 ? " until you beat the final raid." : " until level 80 (on a full run, until you beat the final raid).");
     return text.str();
 }
 
@@ -129,7 +130,7 @@ public:
     float XPRate = 1.0f;
 };
 
-// Tofu Worldview: overwrite the stored rate with the challenge's rate (the same as the player running .xp set). Returns true when it changed. After level 80 the challenge ends and the player can change the rate again.
+// Tofu Worldview: overwrite the stored rate with the challenge's rate (the same as the player running .xp set). Returns true when it changed. When the challenge ends (at level 80, or when a full run beats the final raid) the player can change the rate again.
 static bool ApplyForcedRate(Player* player)
 {
     float const forced = ForcedRate(player);
