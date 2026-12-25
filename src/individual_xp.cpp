@@ -19,7 +19,7 @@ struct IndividualXpModule
 {
     bool Enabled, AnnounceModule, AnnounceRatesOnLogin;
     float MaxRate, DefaultRate;
-    // Tofu Worldview: challenge settings (mod-challenge-modes) that set and lock the personal rate. One Rate wins over Quest Only, whatever order they were taken in.
+    // Tofu Worldview: challenge settings (mod-challenge-modes) that set and lock the personal rate. The Long Road wins over Wayfarer, whatever order they were taken in.
     std::string LockSettingSource;
     int32 OneRateIndex, QuestOnlyIndex;
     float OneRateXP, QuestOnlyXP;
@@ -77,7 +77,7 @@ static bool ChallengeActive(Player* player, int32 index)
     return index >= 0 && player->GetPlayerSetting(individualXp.LockSettingSource, uint32(index)).value != 0;
 }
 
-// Tofu Worldview: the rate a challenge forces on this character, or 0 when no challenge locks it. One Rate (x1) wins over Quest Only, so the order the two were taken in does not matter. Quest Only locks nothing at its default index, -1.
+// Tofu Worldview: the rate a challenge forces on this character, or 0 when no challenge locks it. The Long Road (x1) wins over Wayfarer, so the order the two were taken in does not matter. Wayfarer locks nothing at its default index, -1.
 static float ForcedRate(Player* player)
 {
     if (!player || individualXp.LockSettingSource.empty())
@@ -89,21 +89,21 @@ static float ForcedRate(Player* player)
     return 0.0f;
 }
 
-// "locked at x1 by your One Rate challenge", "locked at x1 by your One Rate and Quest Only challenges", or "locked at x2 by your Quest Only challenge"
+// "locked at x1 by The Long Road challenge", "locked at x1 by The Long Road and Wayfarer challenges", or "locked at x2 by your Wayfarer challenge"
 static std::string LockReason(Player* player)
 {
     bool const oneRate = ChallengeActive(player, individualXp.OneRateIndex);
     bool const questOnly = ChallengeActive(player, individualXp.QuestOnlyIndex);
     std::ostringstream text;
-    text << "locked at x" << ForcedRate(player) << " by your ";
+    text << "locked at x" << ForcedRate(player) << " by ";
     if (oneRate && questOnly)
-        text << "One Rate and Quest Only challenges";
+        text << "The Long Road and Wayfarer challenges";
     else if (oneRate)
-        text << "One Rate challenge";
+        text << "The Long Road challenge";
     else
-        text << "Quest Only challenge";
-    // A challenge that still locks the rate at level 80 is on a full run (mod-challenge-modes, ChallengeModes.FullRun.Enable): it ends when the final raid is beaten.
-    text << (player->GetLevel() >= 80 ? " until you beat the final raid." : " until level 80 (on a full run, until you beat the final raid).");
+        text << "your Wayfarer challenge";
+    // A challenge that still locks the rate at level 80 is on Progression as well (mod-challenge-modes, ChallengeModes.FullRun.Enable): it ends when the final raid is beaten.
+    text << (player->GetLevel() >= 80 ? " until you beat the final raid." : " until level 80 (with Progression, until you beat the final raid).");
     return text.str();
 }
 
