@@ -10,7 +10,7 @@ Fork of [mod-individual-xp](https://github.com/azerothcore/mod-individual-xp) by
 
 ## Install
 
-Clone into `modules/` of your AzerothCore source, re-run CMake, and rebuild. Copy `conf/individual_xp.conf.dist` to `individual_xp.conf`.
+Clone into your AzerothCore source: `git clone https://github.com/Tofu-Worldview-AzerothCore/mod-tofu-individual-xp modules/mod-individual-xp`, re-run CMake, and rebuild. Copy `conf/individual_xp.conf.dist` to `individual_xp.conf`.
 
 The challenge lock reads player settings written by mod-challenge-modes and needs `EnablePlayerSettings = 1` in worldserver.conf.
 
