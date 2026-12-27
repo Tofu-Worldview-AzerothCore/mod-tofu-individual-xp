@@ -60,7 +60,7 @@ public:
         individualXp.QuestOnlyXP = sConfigMgr->GetOption<float>("IndividualXp.Tofu.QuestOnlyXP", 2.0f);
     }
 
-    // Tofu Worldview: the core hands a deleted character's GUID to the next new character after a restart, so rows of characters that no longer exist are removed before anyone logs in. Covers rows left from before the delete hook existed and characters deleted by plain SQL (playerbots' random bot account reset).
+    // Tofu Worldview: remove rate rows of characters that no longer exist, since the core reuses a deleted character's GUID after a restart.
     void OnStartup() override
     {
         QueryResult result = CharacterDatabase.Query("SELECT COUNT(*) FROM `individualxp` i LEFT JOIN `characters` c ON c.`guid` = i.`CharacterGUID` WHERE c.`guid` IS NULL");
@@ -211,7 +211,7 @@ public:
     {
         if (individualXp.Enabled)
         {
-            // A challenge taken since login (at the shrine) sets the rate before this XP is counted
+            // A challenge taken since login sets the rate before this XP is counted
             if (ApplyForcedRate(player))
                 ChatHandler(player->GetSession()).SendSysMessage(ForcedRateText(player));
 
